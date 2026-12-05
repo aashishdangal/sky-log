@@ -437,7 +437,7 @@ async function addPhoto(file) {
   const meta = {
     photo_id: photoId, session_id: session.id, shot_in_session: shotNo,
     capture_time_utc: captured.toISOString(), capture_time_local: local,
-    site, direction, weather: chipValue('weather'), visibility_level: chipValue('visibility').toLowerCase(), sun_position: chipValue('sun').toLowerCase(),
+    site, direction, weather: chipValue('weather').toLowerCase(), visibility_level: chipValue('visibility').toLowerCase(), sun_position: chipValue('sun').toLowerCase(),
     farthest_landmark: $('landmark').value.trim(), notes: $('notes').value.trim(),
     latitude: lat, longitude: lon, gps_accuracy_m: acc, altitude_m: alt,
     compass_heading_deg: exif && exif.heading != null ? Math.round(exif.heading) : '',
