@@ -18,7 +18,6 @@
     --ink-2:  #4E6072;
     --rule:   #C6D2DC;
     --blue:   #1F4E79;  /* accent: deep sky */
-    --dark:   #0C1824;  /* camera surround: keeps glare off the preview */
     --go:     #1D7A45;
     --warn:   #A86500;
     --bad:    #B3261E;
@@ -29,10 +28,10 @@
   [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--sky); color: var(--ink); font: 400 16px/1.45 var(--body);
-    padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .wrap { max-width: 560px; margin: 0 auto; padding: 0 14px; }
   button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible, select:focus-visible, label.addbtn:focus-within { outline: 3px solid var(--blue); outline-offset: 2px; }
 
   header.bar { position: sticky; top: 0; z-index: 5; background: var(--sky); border-bottom: 1px solid var(--rule);
     padding-top: env(safe-area-inset-top); }
@@ -50,77 +49,48 @@
   .panel { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; margin: 12px 0; }
   .lbl { display: block; font-size: 14px; font-weight: 600; margin: 14px 0 6px; }
   .opt { font-weight: 400; color: var(--ink-2); }
-  input, select, textarea { width: 100%; font: inherit; font-size: 17px; min-height: 46px; padding: 10px 12px; border-radius: 8px;
+  input, select { width: 100%; font: inherit; font-size: 17px; min-height: 46px; padding: 10px 12px; border-radius: 8px;
     border: 1.5px solid var(--rule); background: #fff; color: var(--ink); -webkit-appearance: none; appearance: none; }
-  select { background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%), linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
-    background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); }
+  input:focus, select:focus { outline: none; border-color: var(--blue); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chips button { flex: 1 1 auto; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--rule);
     background: #fff; color: var(--ink); font-size: 15px; font-weight: 500; }
   .chips button.on { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-  /* Session summary line */
   .sess-head { display: flex; align-items: baseline; gap: 10px; }
   .sess-head .grow { flex: 1; min-width: 0; }
   #sessLine { color: var(--ink-2); font-size: 14px; margin-top: 2px; }
   .link { background: none; border: 0; color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 6px 0; font-size: 15px; }
+  .btn { min-height: 48px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--rule); background: #fff; color: var(--ink); font-weight: 600; font-size: 16px; }
+  .btn.dark { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-  /* Camera */
-  .cam { background: var(--dark); color: #E8EEF3; border-radius: 14px; overflow: hidden; margin: 12px 0; }
-  .finder { position: relative; aspect-ratio: 4 / 3; background: #000; }
-  .finder video, .finder .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .finder .ph { display: grid; place-items: center; text-align: center; padding: 20px; color: #B8C6D3; font-size: 15px; }
-  .grid { position: absolute; inset: 0; pointer-events: none;
-    background-image: linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
-      linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
-  .level { position: absolute; left: 50%; top: 50%; width: 46%; height: 2px; background: rgba(255,255,255,.75); transform-origin: center;
-    transform: translate(-50%, -50%) rotate(0deg); pointer-events: none; transition: background .15s; }
-  .level.ok { background: #6FD49A; }
-  .badges { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; pointer-events: none; }
-  .badge { font: 600 12px/1 var(--body); padding: 5px 7px; border-radius: 6px; background: rgba(12,24,36,.72); color: #fff; }
-  .badge.lock { background: rgba(31,78,121,.9); }
-  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
-  .flash.go { animation: flash .18s ease-out; }
-  @keyframes flash { from { opacity: .85; } to { opacity: 0; } }
+  /* Add photo: one button opens the iPhone menu (Photo Library / Take Photo / Choose File) */
+  .addrow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .addrow .addbtn { margin-top: 0; flex-direction: column; gap: 4px; min-height: 84px; font-size: 18px; text-align: center; }
+  .addbtn.alt { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+  .addbtn.alt.off { border-color: var(--rule); }
+  .addbtn { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; margin-top: 14px;
+    border-radius: 12px; background: var(--blue); color: #fff; font: 700 20px var(--head); cursor: pointer; }
+  .addbtn input { position: absolute; inset: 0; opacity: 0; min-height: 0; cursor: pointer; }
+  .addbtn svg { width: 26px; height: 26px; }
+  .addbtn.off { background: var(--rule); color: var(--ink-2); }
+  #addMsg { margin: 10px 0 0; font-size: 14px; color: var(--warn); }
+  .tip { font-size: 14px; color: var(--ink-2); background: var(--sky); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+  .tip b { color: var(--ink); }
 
-  .readout { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: #1B2B3A; font-size: 13px; }
-  .readout div { background: var(--dark); padding: 8px 10px; }
-  .readout b { display: block; font: 600 17px/1.1 var(--head); font-variant-numeric: tabular-nums; color: #fff; }
-  .readout .warn b { color: #F3B54A; }
-
-  .camctl { padding: 12px; }
-  .camctl .lbl { color: #B8C6D3; margin-top: 0; }
-  .camctl .chips button { background: transparent; color: #E8EEF3; border-color: #34495C; }
-  .camctl .chips button.on { background: #E8EEF3; color: var(--dark); border-color: #E8EEF3; }
-  .shootrow { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 14px; }
-  .shutter { width: 76px; height: 76px; border-radius: 50%; border: 4px solid #E8EEF3; background: transparent; padding: 4px; }
-  .shutter i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #E8EEF3; transition: transform .1s; }
-  .shutter:active i { transform: scale(.9); }
-  .shutter:disabled { opacity: .4; }
-  .startcam { width: 100%; min-height: 54px; border: 0; border-radius: 10px; background: #E8EEF3; color: var(--dark); font: 700 18px var(--head); }
-  .side { color: #B8C6D3; font-size: 13px; }
-  .side.r { text-align: right; }
-  #camMsg { margin: 10px 0 0; font-size: 14px; color: #F3B54A; min-height: 0; }
-
-  /* Settings */
-  #settings .cap-note { font-size: 14px; color: var(--ink-2); background: var(--sky); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
-  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--rule); }
-  .toggle:last-child { border-bottom: 0; }
-  .toggle input[type=checkbox] { width: 46px; min-height: 0; height: 28px; border-radius: 14px; background: var(--rule); position: relative; flex: none; border: 0; padding: 0; }
-  .toggle input[type=checkbox]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
-  .toggle input[type=checkbox]:checked { background: var(--blue); }
-  .toggle input[type=checkbox]:checked::after { left: 21px; }
-  input[type=range] { min-height: 0; padding: 0; border: 0; height: 28px; background: transparent; -webkit-appearance: auto; appearance: auto; }
-  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  /* Shots */
-  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
-  .shot { position: relative; border-radius: 8px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
-  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: 12px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.7)); }
-  .shot .st { position: absolute; top: 5px; right: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--warn); border: 2px solid #fff; }
-  .shot.up .st { background: var(--go); }
+  /* Photos this session */
+  .shots { display: grid; gap: 8px; margin-top: 10px; }
+  .shot { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--rule); border-radius: 10px; }
+  .shot .thumb { width: 84px; height: 63px; border-radius: 6px; background: #1b2b3a; object-fit: cover; display: grid; place-items: center; color: #B8C6D3; font: 700 13px var(--head); overflow: hidden; }
+  .shot .thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .shot .t1 { font-weight: 600; font-size: 15px; }
+  .shot .t2 { font-size: 13px; color: var(--ink-2); }
+  .shot .flag { color: var(--warn); }
+  .shot .bar { height: 5px; border-radius: 3px; background: var(--sky); overflow: hidden; margin-top: 6px; }
+  .shot .bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+  .shot.up .bar i { width: 100% !important; background: var(--go); }
+  .shot.fail .bar i { background: var(--bad); }
   .empty { color: var(--ink-2); font-size: 14px; margin: 8px 0 0; }
 
   .msg { padding: 10px 12px; border-radius: 8px; margin-top: 10px; font-size: 14px; display: none; border-left: 4px solid; }
@@ -128,13 +98,12 @@
   .msg.bad  { display: block; background: #FBE9E7; border-color: var(--bad); color: #7A1A14; }
   .msg.warn { display: block; background: #FFF3DD; border-color: var(--warn); color: #5E3A00; }
 
-  /* Upload bar */
   .upbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--card); border-top: 1px solid var(--rule);
     padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); }
   .up-top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; gap: 10px; }
   #upCount { color: var(--ink-2); font-weight: 500; font-variant-numeric: tabular-nums; }
   .up-track { height: 8px; border-radius: 4px; background: var(--sky); overflow: hidden; margin-top: 7px; }
-  #upBar { height: 100%; width: 0; background: var(--blue); border-radius: 4px; transition: width .3s ease; }
+  #upBar { height: 100%; width: 0; background: var(--blue); border-radius: 4px; transition: width .2s ease; }
   .upbar.done #upBar { background: var(--go); }
   .upbar.fail #upBar { background: var(--bad); }
   #syncBtn { background: none; border: 0; color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; padding: 0; font-size: 14px; }
@@ -165,37 +134,11 @@
       <div><label class="lbl" for="s_collector">Your name</label><input id="s_collector" placeholder="aashish" autocomplete="off"></div>
       <div><label class="lbl" for="s_phone">Phone</label><input id="s_phone" placeholder="iPhone 15 Pro Max" autocomplete="off"></div>
     </div>
-
-    <label class="lbl" for="s_lens">Lens</label>
-    <select id="s_lens"><option value="">Start the camera to list lenses</option></select>
-    <div class="row2">
-      <div>
-        <label class="lbl" for="s_res">Resolution</label>
-        <select id="s_res">
-          <option value="4032x3024">Highest available</option>
-          <option value="1920x1440">1920 × 1440</option>
-        </select>
-      </div>
-      <div>
-        <label class="lbl" for="s_format">File format</label>
-        <select id="s_format">
-          <option value="png">PNG, lossless</option>
-          <option value="jpeg">JPEG, best quality</option>
-        </select>
-      </div>
-    </div>
-
     <label class="lbl" for="s_dirs">Directions at <span id="dirSite">this site</span> <span class="opt">(comma separated)</span></label>
     <input id="s_dirs" placeholder="Swayambhu, Phulchoki, Nagarkot" autocomplete="off">
-
-    <span class="lbl">Camera controls</span>
-    <div id="camControls"></div>
-    <div class="cap-note" id="capNote">Start the camera to see which settings this phone allows.</div>
-    <div class="toggle"><span>Thirds grid and level</span><input type="checkbox" id="s_grid" checked aria-label="Thirds grid and level"></div>
-
     <div style="display:flex;gap:8px;margin-top:14px">
-      <button class="startcam" id="settingsDone" type="button" style="background:var(--ink);color:#fff;flex:1">Done</button>
-      <button class="startcam" id="testConn" type="button" style="background:#fff;border:1.5px solid var(--rule);flex:1">Test connection</button>
+      <button class="btn dark" id="settingsDone" type="button" style="flex:1">Done</button>
+      <button class="btn" id="testConn" type="button" style="flex:1">Test connection</button>
     </div>
     <div class="msg" id="settingsMsg"></div>
   </section>
@@ -205,7 +148,7 @@
     <div class="sess-head">
       <div class="grow">
         <h2 id="sessTitle">New session</h2>
-        <div id="sessLine">Pick the site and conditions, then shoot.</div>
+        <div id="sessLine">Pick the site and conditions, then add photos.</div>
       </div>
       <button class="link" id="newSess" type="button">New session</button>
     </div>
@@ -232,40 +175,30 @@
     <input id="notes" autocomplete="off" placeholder="Smoke from the east, sun behind clouds…">
   </section>
 
-  <!-- Camera -->
-  <section class="cam" aria-label="Camera">
-    <div class="finder" id="finder">
-      <video id="video" playsinline muted autoplay hidden></video>
-      <div class="ph" id="ph">Camera is off. Start it below to see the sky.</div>
-      <div class="grid" id="gridOv" hidden></div>
-      <div class="level" id="levelOv" hidden></div>
-      <div class="badges" id="badges"></div>
-      <div class="flash" id="flash"></div>
+  <!-- Add photos -->
+  <section class="panel">
+    <h2>Add photos</h2>
+    <p class="hint">Pick the direction, then take or upload the photo for it. To keep ProRAW, shoot in the Camera app and use Upload from Photos.</p>
+    <span class="lbl">Direction</span>
+    <div class="chips" data-field="direction" id="dirChips"></div>
+    <div class="addrow">
+      <label class="addbtn" id="takeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2.2l1.4-2h6.8l1.4 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>Take photo</span>
+        <input class="picker" type="file" accept="image/*" capture="environment" aria-label="Take photo">
+      </label>
+      <label class="addbtn alt" id="uploadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        <span>Upload from Photos</span>
+        <input class="picker" type="file" accept="image/*,.dng,.DNG" multiple aria-label="Upload from Photos">
+      </label>
     </div>
-    <div class="readout" aria-live="off">
-      <div id="rGps"><b>—</b>GPS</div>
-      <div id="rHead"><b>—</b>Heading</div>
-      <div id="rTilt"><b>—</b>Tilt</div>
-    </div>
-    <div class="camctl">
-      <button class="startcam" id="startCam" type="button">Start camera</button>
-      <div id="shootUi" hidden>
-        <span class="lbl">Direction</span>
-        <div class="chips" data-field="direction" id="dirChips"></div>
-        <div class="shootrow">
-          <div class="side" id="resLabel"></div>
-          <button class="shutter" id="shutter" type="button" aria-label="Take photo"><i></i></button>
-          <div class="side r" id="shotLabel"></div>
-        </div>
-      </div>
-      <p id="camMsg"></p>
-    </div>
+    <p id="addMsg"></p>
   </section>
 
-  <!-- Shots this session -->
+  <!-- Photos this session -->
   <section class="panel">
     <h2>This session</h2>
-    <p class="hint">Green dot: in the Sheet. Amber: waiting to upload.</p>
     <div class="shots" id="shots"></div>
     <p class="empty" id="noShots">No photos yet.</p>
   </section>
@@ -280,7 +213,7 @@
 </div>
 
 <script>
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 
 // Backend (Apps Script web app). If you create a NEW deployment the URL changes; update it here.
 const BACKEND_URL = 'https://script.google.com/macros/s/AKfycby1uK0arBeLfL3vS636IKykW8oBLrXnryJrf4Y3aM_A1FId68q4OxxMZz8K-a91Q9rqQA/exec';
@@ -291,12 +224,13 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('skylog_' + k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem('skylog_' + k, JSON.stringify(v)); } catch (_) {} },
 };
-const cam = { stream: null, track: null, caps: {}, locks: { exposure: false, focus: false, wb: false } };
-const sensors = { pos: null, posTime: 0, heading: null, tilt: null, roll: null };
 let session = store.get('session', null);
+if (session && (!session.photos || !session.start)) session = null; // from the older camera version
+const geo = { pos: null, time: 0 };
 
 /* ---------- Small helpers ---------- */
 function show(el, cls, text) { el.className = 'msg ' + cls; el.textContent = text; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function slug(s) { return String(s || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'; }
 function nepalTime(d) { return d.toLocaleString('sv-SE', { timeZone: 'Asia/Kathmandu' }); } // "2026-12-05 08:12:44"
 function chipValue(field) { const b = document.querySelector(`.chips[data-field="${field}"] button.on`); return b ? b.textContent : ''; }
@@ -310,22 +244,16 @@ document.addEventListener('click', e => {
   const field = b.parentElement.dataset.field;
   if (field === 'site') onSiteChange();
   if (['weather', 'visibility', 'sun'].includes(field)) saveSessionFields();
+  updateAddButton();
 });
 
 /* ---------- Settings ---------- */
 function loadSettings() {
   $('s_collector').value = store.get('collector', '');
   $('s_phone').value = store.get('phone', '');
-  $('s_res').value = store.get('res', '4032x3024');
-  $('s_format').value = store.get('format', 'png');
-  $('s_grid').checked = store.get('grid', true);
   if (!$('s_collector').value || !$('s_phone').value) $('settings').hidden = false;
 }
-['collector', 'phone'].forEach(k => $('s_' + k).addEventListener('change', () => store.set(k, $('s_' + k).value.trim())));
-$('s_format').onchange = () => { store.set('format', $('s_format').value); updateBadges(); };
-$('s_res').onchange = () => { store.set('res', $('s_res').value); if (cam.stream) startCamera(); };
-$('s_lens').onchange = () => { store.set('lens', $('s_lens').value); if (cam.stream) startCamera(); };
-$('s_grid').onchange = () => { store.set('grid', $('s_grid').checked); applyOverlays(); };
+['collector', 'phone'].forEach(k => $('s_' + k).addEventListener('change', () => { store.set(k, $('s_' + k).value.trim()); updateAddButton(); }));
 $('s_dirs').addEventListener('change', () => {
   const dirs = $('s_dirs').value.split(',').map(s => s.trim()).filter(Boolean);
   const all = store.get('dirs', {}); all[currentSite() || 'Other'] = dirs; store.set('dirs', all); renderDirections();
@@ -337,7 +265,7 @@ $('testConn').onclick = async () => {
   try {
     const r = await jsonp({ token: BACKEND_TOKEN });
     if (r && r.ok) show(m, 'ok', 'Connected. Uploads will work.');
-    else show(m, 'bad', 'Backend answered: ' + ((r && r.error) || 'unknown error'));
+    else show(m, 'bad', 'Upload server answered: ' + ((r && r.error) || 'unknown error'));
   } catch (err) { show(m, 'bad', err.message); }
 };
 
@@ -353,268 +281,206 @@ function renderDirections() {
   const site = currentSite() || 'Other', dirs = directionsFor(site), prev = chipValue('direction');
   $('dirSite').textContent = site;
   $('s_dirs').value = dirs.join(', ');
-  $('dirChips').innerHTML = dirs.map(d => `<button type="button">${d.replace(/</g, '&lt;')}</button>`).join('');
+  $('dirChips').innerHTML = dirs.map(d => `<button type="button">${esc(d)}</button>`).join('');
   if (dirs.includes(prev)) setChip('direction', prev);
 }
-function newSession(site) {
-  const now = new Date();
-  const t = nepalTime(now); // "2026-10-29 16:47:12"
-  session = { id: `${t.slice(0, 10)}_${t.slice(11, 13)}${t.slice(14, 16)}_${SITE_CODES[site] || slug(site || 'site')}`, site: site || '',
-    started: now.toISOString(), last: now.toISOString(), shots: 0, photos: [] };
+// A session is one site within one sitting; its ID uses the time of its first photo,
+// in the original sheet's format: 2026-10-29_1647_imadol
+function newSession(site, when) {
+  const t = nepalTime(when || new Date());
+  session = { id: `${t.slice(0, 10)}_${t.slice(11, 13)}${t.slice(14, 16)}_${SITE_CODES[site] || slug(site || 'site')}`,
+    site: site || '', start: (when || new Date()).toISOString(), photos: [] };
   store.set('session', session);
-  renderSession();
+  renderSession(); renderShots();
 }
 function onSiteChange() {
   const site = currentSite();
-  if (!session || (session.site && session.site !== site && session.shots)) newSession(site);
-  session.site = site; store.set('session', session);
+  if (session && session.photos.length && session.site !== site) session = null;
+  if (session) { session.site = site; store.set('session', session); }
   renderDirections(); renderSession();
 }
 function saveSessionFields() {
-  store.set('weather', chipValue('weather'));
-  store.set('visibility', chipValue('visibility'));
-  store.set('sun', chipValue('sun'));
+  ['weather', 'visibility', 'sun'].forEach(f => store.set(f, chipValue(f)));
   store.set('landmark', $('landmark').value.trim());
   store.set('notes', $('notes').value.trim());
 }
 $('landmark').addEventListener('change', saveSessionFields);
 $('notes').addEventListener('change', saveSessionFields);
-$('newSess').onclick = () => { newSession(currentSite()); $('shots').innerHTML = ''; renderShots(); };
+$('newSess').onclick = () => { session = null; store.set('session', null); renderSession(); renderShots(); };
 
 function renderSession() {
-  if (!session) { $('sessTitle').textContent = 'New session'; return; }
-  const t = new Date(session.started);
-  $('sessTitle').textContent = session.site ? `${session.site}` : 'New session';
-  $('sessLine').textContent = session.shots
-    ? `Started ${nepalTime(t).slice(11, 16)}, ${session.shots} photo${session.shots > 1 ? 's' : ''}`
-    : 'Pick the site and conditions, then shoot.';
+  if (!session || !session.photos.length) { $('sessTitle').textContent = currentSite() || 'New session'; $('sessLine').textContent = 'Pick the site and conditions, then add photos.'; return; }
+  $('sessTitle').textContent = session.site;
+  const n = session.photos.length;
+  $('sessLine').textContent = `Session ${session.id.slice(11, 13)}:${session.id.slice(13, 15)}, ${n} photo${n > 1 ? 's' : ''}`;
 }
 function renderShots() {
   const list = (session && session.photos) || [];
   $('noShots').hidden = list.length > 0;
-  $('shots').innerHTML = list.map(p =>
-    `<div class="shot${p.up ? ' up' : ''}" id="shot_${p.id}"><img alt="" src="${p.thumb}"><i class="st"></i><span>${p.direction.replace(/</g, '&lt;')}</span></div>`).join('');
+  $('shots').innerHTML = list.map(p => `
+    <div class="shot${p.up ? ' up' : ''}" id="shot_${p.id}">
+      <div class="thumb">${p.thumb ? `<img alt="" src="${p.thumb}">` : esc(p.kind)}</div>
+      <div>
+        <div class="t1">${esc(p.direction)} <span class="opt">${esc(p.kind)}, ${p.mb} MB</span></div>
+        <div class="t2">${esc(p.line)}${p.flag ? ` <span class="flag">${esc(p.flag)}</span>` : ''}</div>
+        <div class="bar"><i></i></div>
+      </div>
+    </div>`).join('');
+}
+function updateAddButton() {
+  const missing = [];
+  if (!$('s_collector').value.trim() || !$('s_phone').value.trim()) missing.push('your name and phone (settings)');
+  if (!currentSite()) missing.push('site');
+  if (!chipValue('weather')) missing.push('weather');
+  if (!chipValue('visibility')) missing.push('visibility');
+  if (!chipValue('direction')) missing.push('direction');
+  ['takeBtn', 'uploadBtn'].forEach(id => $(id).classList.toggle('off', missing.length > 0));
+  document.querySelectorAll('.picker').forEach(p => p.disabled = missing.length > 0);
+  $('addMsg').textContent = missing.length ? 'Before adding a photo, choose: ' + missing.join(', ') + '.' : '';
 }
 function rememberLandmark(v) {
   if (!v) return;
   const l = store.get('landmarks', []).filter(x => x !== v); l.unshift(v); store.set('landmarks', l.slice(0, 20));
   fillLandmarks();
 }
-function fillLandmarks() {
-  $('landmarkList').innerHTML = store.get('landmarks', []).map(x => `<option value="${x.replace(/"/g, '&quot;')}">`).join('');
-}
+function fillLandmarks() { $('landmarkList').innerHTML = store.get('landmarks', []).map(x => `<option value="${esc(x)}">`).join(''); }
 
-/* ---------- Sensors: GPS, compass, tilt ---------- */
-function startSensors() {
-  if (navigator.geolocation && !startSensors.geo) {
-    startSensors.geo = navigator.geolocation.watchPosition(p => {
-      sensors.pos = p.coords; sensors.posTime = Date.now(); updateReadout();
-    }, err => { $('rGps').innerHTML = `<b>Off</b>GPS: ${err.code === 1 ? 'not allowed' : 'no fix'}`; $('rGps').classList.add('warn'); },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
-  }
-  const onOrient = e => {
-    if (typeof e.webkitCompassHeading === 'number') sensors.heading = e.webkitCompassHeading;
-    else if (e.absolute && typeof e.alpha === 'number') sensors.heading = (360 - e.alpha) % 360;
-    if (typeof e.beta === 'number') { sensors.tilt = e.beta; sensors.roll = e.gamma; }
-    updateReadout();
-  };
-  const listen = () => {
-    window.addEventListener('deviceorientationabsolute', onOrient);
-    window.addEventListener('deviceorientation', onOrient);
-  };
-  // iPhone asks permission for motion sensors; this must run inside a tap.
-  if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') listen(); }).catch(() => {});
-  } else listen();
-}
-function updateReadout() {
-  const p = sensors.pos;
-  if (p) {
-    const acc = Math.round(p.accuracy);
-    $('rGps').innerHTML = `<b>±${acc} m</b>GPS`; $('rGps').classList.toggle('warn', acc > 30);
-  }
-  if (sensors.heading != null) $('rHead').innerHTML = `<b>${Math.round(sensors.heading)}°</b>Heading`;
-  if (sensors.tilt != null) {
-    // Holding the phone upright in landscape or portrait: show how far from level.
-    const upright = Math.abs(sensors.tilt - 90);
-    $('rTilt').innerHTML = `<b>${Math.round(sensors.tilt)}°</b>Tilt`;
-    const roll = screen.orientation && Math.abs(screen.orientation.angle) === 90 ? sensors.tilt : sensors.roll;
-    const lv = $('levelOv'); lv.style.transform = `translate(-50%, -50%) rotate(${(-roll || 0).toFixed(1)}deg)`;
-    lv.classList.toggle('ok', Math.abs(roll || 0) < 1.5);
-    $('rTilt').classList.toggle('warn', upright > 25);
-  }
-}
-
-/* ---------- Camera ---------- */
-async function pickLens() {
-  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-  const saved = store.get('lens', '');
-  // iPhone names its 1x main lens "Back Camera"; avoid the auto-switching virtual cameras.
-  const isMain = d => /^back camera$/i.test(d.label) || (/(back|rear)/i.test(d.label) && !/(ultra|tele|triple|dual|wide angle|macro)/i.test(d.label));
-  const sel = $('s_lens');
-  sel.innerHTML = devs.map(d => `<option value="${d.deviceId}">${(d.label || 'Camera').replace(/</g, '&lt;')}${isMain(d) ? ' (1x main)' : ''}</option>`).join('');
-  const choice = devs.find(d => d.deviceId === saved) || devs.find(isMain) || devs[devs.length - 1];
-  if (choice) sel.value = choice.deviceId;
-  return choice && choice.deviceId;
-}
-async function startCamera() {
-  const msg = $('camMsg'); msg.textContent = '';
-  startSensors();
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'This browser cannot open the camera. Use Safari or Chrome.'; return; }
-  try {
-    if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
-    // First call gets permission so lens names become visible.
-    if (!startCamera.allowed) {
-      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-      s.getTracks().forEach(t => t.stop()); startCamera.allowed = true;
+/* ---------- EXIF (JPEG, DNG/TIFF) ----------
+   Reads capture time, GPS, compass direction and camera from the photo itself,
+   so it works for photos taken earlier and picked from the library. */
+async function readExif(file) {
+  const buf = await file.slice(0, 512 * 1024).arrayBuffer();
+  const v = new DataView(buf);
+  let tiff = -1;
+  if (v.getUint16(0) === 0xFFD8) { // JPEG: find the APP1 "Exif" block
+    let o = 2;
+    while (o + 4 < v.byteLength) {
+      const marker = v.getUint16(o), len = v.getUint16(o + 2);
+      if (marker === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { tiff = o + 10; break; }
+      if ((marker & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
     }
-    const deviceId = await pickLens();
-    const [w, h] = $('s_res').value.split('x').map(Number);
-    cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
-      deviceId: deviceId ? { exact: deviceId } : undefined, facingMode: deviceId ? undefined : 'environment',
-      width: { ideal: w }, height: { ideal: h } } });
-  } catch (err) {
-    msg.textContent = err.name === 'NotAllowedError' ? 'Camera access was blocked. Allow it in the browser settings and try again.' : 'Could not start the camera: ' + err.message;
-    return;
+  } else if (v.getUint16(0) === 0x4949 || v.getUint16(0) === 0x4D4D) tiff = 0; // DNG / TIFF
+  if (tiff < 0) return null;
+  const le = v.getUint16(tiff) === 0x4949;
+  const u16 = o => v.getUint16(tiff + o, le), u32 = o => v.getUint32(tiff + o, le);
+  const SIZES = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+  function ifd(off) {
+    const out = {}, n = u16(off);
+    for (let i = 0; i < n; i++) {
+      const p = off + 2 + i * 12, tag = u16(p), type = u16(p + 2), cnt = u32(p + 4);
+      const size = (SIZES[type] || 1) * cnt, at = size <= 4 ? p + 8 : u32(p + 8);
+      if (tiff + at + size > v.byteLength) continue;
+      if (type === 2) { let s = ''; for (let k = 0; k < cnt - 1; k++) s += String.fromCharCode(v.getUint8(tiff + at + k)); out[tag] = s; }
+      else if (type === 3) out[tag] = Array.from({ length: cnt }, (_, k) => u16(at + 2 * k));
+      else if (type === 4) out[tag] = Array.from({ length: cnt }, (_, k) => u32(at + 4 * k));
+      else if (type === 5 || type === 10) out[tag] = Array.from({ length: cnt }, (_, k) => { const a = u32(at + 8 * k), b = u32(at + 8 * k + 4); return b ? (type === 10 ? (a | 0) / (b | 0) : a / b) : 0; });
+    }
+    return out;
   }
-  cam.track = cam.stream.getVideoTracks()[0];
-  cam.caps = cam.track.getCapabilities ? cam.track.getCapabilities() : {};
-  cam.locks = { exposure: false, focus: false, wb: false };
-  const v = $('video'); v.srcObject = cam.stream; v.hidden = false; $('ph').hidden = true;
-  await v.play().catch(() => {});
-  await new Promise(r => v.videoWidth ? r() : v.addEventListener('loadedmetadata', r, { once: true }));
-  // Keep the main lens at 1x where zoom is adjustable.
-  if (cam.caps.zoom) { try { await cam.track.applyConstraints({ advanced: [{ zoom: Math.max(1, cam.caps.zoom.min) }] }); } catch (_) {} }
-  $('startCam').hidden = true; $('shootUi').hidden = false;
-  buildControls(); updateBadges(); applyOverlays(); keepAwake();
+  try {
+    const i0 = ifd(u32(4)), r = { model: i0[0x0110] || '', make: i0[0x010F] || '' };
+    if (i0[0x8769]) {
+      const ex = ifd(i0[0x8769][0]);
+      r.time = ex[0x9003] || i0[0x0132] || ''; r.offset = ex[0x9011] || '';
+      r.lens = ex[0xA434] || ''; r.exposure_s = ex[0x829A] && ex[0x829A][0]; r.f_number = ex[0x829D] && ex[0x829D][0];
+      r.iso = ex[0x8827] && ex[0x8827][0]; r.focal_mm = ex[0x920A] && ex[0x920A][0];
+      r.width = ex[0xA002] && ex[0xA002][0]; r.height = ex[0xA003] && ex[0xA003][0];
+    }
+    if (i0[0x8825]) {
+      const g = ifd(i0[0x8825][0]);
+      const dms = (a, ref) => a ? (a[0] + a[1] / 60 + a[2] / 3600) * (/[SW]/.test(ref || '') ? -1 : 1) : null;
+      r.lat = dms(g[2], g[1]); r.lon = dms(g[4], g[3]);
+      r.alt = g[6] ? g[6][0] : null; r.heading = g[17] ? g[17][0] : null;
+    }
+    return r;
+  } catch (_) { return null; }
 }
-$('startCam').onclick = startCamera;
+function watchGps() {
+  if (!navigator.geolocation || watchGps.on) return; watchGps.on = true;
+  navigator.geolocation.watchPosition(p => { geo.pos = p.coords; geo.time = Date.now(); }, () => {}, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+}
 
-function buildControls() {
-  const c = cam.caps, box = $('camControls'), rows = [];
-  const has = (k, mode) => Array.isArray(c[k]) && c[k].includes(mode);
-  if (has('exposureMode', 'manual')) rows.push(['exposure', 'Lock exposure (AE lock)']);
-  if (has('focusMode', 'manual')) rows.push(['focus', 'Lock focus (AF lock)']);
-  if (has('whiteBalanceMode', 'manual')) rows.push(['wb', 'Lock white balance']);
-  box.innerHTML = rows.map(([k, label]) =>
-    `<div class="toggle"><span>${label}</span><input type="checkbox" data-lock="${k}" aria-label="${label}"></div>`).join('');
-  if (c.exposureCompensation && c.exposureCompensation.max > c.exposureCompensation.min) {
-    const e = c.exposureCompensation;
-    box.insertAdjacentHTML('beforeend', `<div class="toggle" style="display:block;padding:8px 0"><span>Exposure compensation <b id="evVal">0</b> EV</span>
-      <input type="range" id="ev" min="${e.min}" max="${e.max}" step="${e.step || 0.1}" value="0" aria-label="Exposure compensation"></div>`);
-    $('ev').oninput = async () => { $('evVal').textContent = (+$('ev').value).toFixed(1);
-      try { await cam.track.applyConstraints({ advanced: [{ exposureCompensation: +$('ev').value }] }); } catch (_) {} updateBadges(); };
-  }
-  box.querySelectorAll('[data-lock]').forEach(cb => cb.onchange = () => setLock(cb.dataset.lock, cb.checked));
-  $('capNote').textContent = rows.length
-    ? 'Locks hold the current exposure, focus and white balance for every shot until you turn them off. Point at the scene first, then lock.'
-    : 'This browser does not let web pages lock exposure, focus or white balance (iPhone Safari never does). The camera adjusts them automatically; each photo records the settings the camera reported.';
-}
-async function setLock(kind, on) {
-  const s = cam.track.getSettings(), c = {};
-  if (kind === 'exposure') Object.assign(c, on ? { exposureMode: 'manual', exposureTime: s.exposureTime, iso: s.iso } : { exposureMode: 'continuous' });
-  if (kind === 'focus') Object.assign(c, on ? { focusMode: 'manual', focusDistance: s.focusDistance } : { focusMode: 'continuous' });
-  if (kind === 'wb') Object.assign(c, on ? { whiteBalanceMode: 'manual', colorTemperature: s.colorTemperature } : { whiteBalanceMode: 'continuous' });
-  Object.keys(c).forEach(k => c[k] === undefined && delete c[k]);
-  try { await cam.track.applyConstraints({ advanced: [c] }); cam.locks[kind] = on; }
-  catch (err) { $('camMsg').textContent = 'Could not change that setting: ' + err.message; }
-  updateBadges();
-}
-function updateBadges() {
-  const v = $('video');
-  const res = v.videoWidth ? `${v.videoWidth}×${v.videoHeight}` : '';
-  const fmt = $('s_format').value === 'png' ? 'PNG' : 'JPEG';
-  const b = [];
-  if (res) b.push(`<span class="badge">${res} ${fmt}</span>`);
-  if (cam.caps.zoom) b.push('<span class="badge">1x</span>');
-  if (cam.locks.exposure) b.push('<span class="badge lock">AE lock</span>');
-  if (cam.locks.focus) b.push('<span class="badge lock">AF lock</span>');
-  if (cam.locks.wb) b.push('<span class="badge lock">WB lock</span>');
-  $('badges').innerHTML = b.join('');
-  $('resLabel').textContent = res ? `${(v.videoWidth * v.videoHeight / 1e6).toFixed(1)} MP` : '';
-}
-function applyOverlays() { const on = $('s_grid').checked && !!cam.stream; $('gridOv').hidden = !on; $('levelOv').hidden = !on; }
-async function keepAwake() { try { if ('wakeLock' in navigator) cam.wake = await navigator.wakeLock.request('screen'); } catch (_) {} }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && cam.stream) keepAwake(); });
-
-/* ---------- Capture ---------- */
-function skyStats(canvas) {
-  // Downscale, then look at the top half (mostly sky): % of blown-out pixels and mean brightness.
-  const s = document.createElement('canvas'); s.width = 160; s.height = 120;
-  const g = s.getContext('2d', { willReadFrequently: true }); g.drawImage(canvas, 0, 0, 160, 120);
-  const d = g.getImageData(0, 0, 160, 60).data; let clip = 0, sum = 0;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i] >= 250 && d[i + 1] >= 250 && d[i + 2] >= 250) clip++;
-    sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
-  }
-  const n = d.length / 4;
-  return { clipped: +(clip / n * 100).toFixed(1), mean: +(sum / n).toFixed(1), thumb: s.toDataURL('image/jpeg', 0.7) };
-}
-async function shoot() {
-  const msg = $('camMsg'); msg.textContent = '';
-  const site = currentSite(), direction = chipValue('direction'), weather = chipValue('weather');
-  const missing = [];
-  if (!$('s_collector').value.trim() || !$('s_phone').value.trim()) missing.push('your name and phone (settings)');
-  if (!site) missing.push('site');
-  if (!weather) missing.push('weather');
-  if (!chipValue('visibility')) missing.push('visibility');
-  if (!direction) missing.push('direction');
-  if (missing.length) { msg.textContent = 'Still needed: ' + missing.join(', ') + '.'; return; }
-
-  const v = $('video'); if (!v.videoWidth) return;
-  $('shutter').disabled = true;
-  $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go');
-
+/* ---------- Adding a photo ---------- */
+document.querySelectorAll('.picker').forEach(p => {
+  p.addEventListener('click', watchGps);
+  p.addEventListener('change', async e => {
+    const files = [...e.target.files]; e.target.value = '';
+    for (const f of files) await addPhoto(f);
+    syncQueue();
+  });
+});
+async function addPhoto(file) {
+  const site = currentSite(), direction = chipValue('direction');
+  const ext = (file.name.split('.').pop() || '').toLowerCase();
+  const kind = ext === 'dng' || /dng/i.test(file.type) ? 'DNG' : ext === 'heic' || /heic/i.test(file.type) ? 'HEIC' : ext === 'png' ? 'PNG' : 'JPEG';
+  const exif = await readExif(file);
   const now = new Date();
-  const settingsAtShot = cam.track.getSettings ? cam.track.getSettings() : {};
-  const pos = sensors.pos, heading = sensors.heading, tilt = sensors.tilt;
-  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-  c.getContext('2d').drawImage(v, 0, 0);
 
-  // Same site + hour make one session; start a new one if the hour has moved on.
-  if (!session || session.site !== site || (now - new Date(session.last)) > 45 * 60 * 1000) newSession(site);
-  const format = $('s_format').value;
-  const blob = await new Promise(r => c.toBlob(r, format === 'png' ? 'image/png' : 'image/jpeg', 1));
-  const stats = skyStats(c);
-  const shotNo = session.shots + 1;
-  const local = nepalTime(now);
-  const photoId = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2));
+  // Capture time: from the photo; else the file's date (iPhone sets it for fresh shots).
+  let local, timeSource;
+  if (exif && /^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d$/.test(exif.time)) { local = exif.time.replace(/^(\d{4}):(\d\d):/, '$1-$2-'); timeSource = 'exif'; }
+  else { local = nepalTime(new Date(file.lastModified || now)); timeSource = file.lastModified ? 'file-date' : 'upload-time'; }
+  const offset = (exif && /^[+-]\d\d:\d\d$/.test(exif.offset)) ? exif.offset : '+05:45';
+  const captured = new Date(local.replace(' ', 'T') + offset);
+
+  // Location: from the photo; else the phone's GPS, but only if the photo was just taken.
+  let lat = '', lon = '', alt = '', acc = '', gpsSource = 'none';
+  if (exif && exif.lat != null) { lat = +exif.lat.toFixed(6); lon = +exif.lon.toFixed(6); alt = exif.alt != null ? Math.round(exif.alt) : ''; gpsSource = 'exif'; }
+  else if (geo.pos && Math.abs(now - captured) < 10 * 60 * 1000) { lat = +geo.pos.latitude.toFixed(6); lon = +geo.pos.longitude.toFixed(6); acc = Math.round(geo.pos.accuracy); gpsSource = 'phone-gps'; }
+
+  // Same site within 45 minutes of the session's first photo = same session.
+  if (!session || session.site !== site || Math.abs(captured - new Date(session.start)) > 45 * 60 * 1000) newSession(site, captured);
+  const shotNo = session.photos.length + 1;
+  const photoId = crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(16).slice(2);
+  const fileName = `${SITE_CODES[site] || slug(site)}_${local.replace(/[-:]/g, '').replace(' ', '-')}_${slug(direction)}_${shotNo}.${ext || 'jpg'}`;
   const meta = {
     photo_id: photoId, session_id: session.id, shot_in_session: shotNo,
-    capture_time_utc: now.toISOString(), capture_time_local: local,
-    site, direction, weather, visibility_level: chipValue('visibility').toLowerCase(), sun_position: chipValue('sun').toLowerCase(),
+    capture_time_utc: captured.toISOString(), capture_time_local: local,
+    site, direction, weather: chipValue('weather'), visibility_level: chipValue('visibility').toLowerCase(), sun_position: chipValue('sun').toLowerCase(),
     farthest_landmark: $('landmark').value.trim(), notes: $('notes').value.trim(),
-    latitude: pos ? pos.latitude : '', longitude: pos ? pos.longitude : '',
-    gps_accuracy_m: pos ? Math.round(pos.accuracy) : '', altitude_m: pos && pos.altitude != null ? Math.round(pos.altitude) : '',
-    gps_age_s: pos ? Math.round((Date.now() - sensors.posTime) / 1000) : '',
-    compass_heading_deg: heading != null ? Math.round(heading) : '', device_tilt_deg: tilt != null ? Math.round(tilt) : '',
-    collector: $('s_collector').value.trim(), phone_model: $('s_phone').value.trim(), user_agent: navigator.userAgent,
-    camera_label: cam.track.label, width: c.width, height: c.height, format, bytes: blob.size,
-    exposure_locked: cam.locks.exposure, focus_locked: cam.locks.focus, wb_locked: cam.locks.wb,
-    camera_settings: settingsAtShot,
-    sky_clipped_pct: stats.clipped, mean_brightness: stats.mean,
-    file_name: `${slug(site)}_${local.replace(/[-: ]/g, '').replace(/^(\d{8})/, '$1-')}_${slug(direction)}_${shotNo}.${format === 'png' ? 'png' : 'jpg'}`,
-    app_version: APP_VERSION,
+    latitude: lat, longitude: lon, gps_accuracy_m: acc, altitude_m: alt,
+    compass_heading_deg: exif && exif.heading != null ? Math.round(exif.heading) : '',
+    collector: $('s_collector').value.trim(), phone_model: (exif && exif.model) || $('s_phone').value.trim(), user_agent: navigator.userAgent,
+    camera_label: (exif && exif.lens) || '', width: (exif && exif.width) || '', height: (exif && exif.height) || '',
+    format: kind.toLowerCase(), bytes: file.size,
+    camera_settings: exif ? { source: 'EXIF', exposure_s: exif.exposure_s, iso: exif.iso, f_number: exif.f_number, focal_mm: exif.focal_mm } : '',
+    file_name: fileName, app_version: APP_VERSION,
+    time_source: timeSource, gps_source: gpsSource, original_mime: file.type || ext,
   };
-  await qAdd({ id: photoId, meta, image: blob });
-  session.shots = shotNo; session.last = now.toISOString();
-  session.photos.push({ id: photoId, thumb: stats.thumb, direction, up: false });
+
+  let thumb = '';
+  if (kind !== 'DNG' && kind !== 'HEIC') thumb = await makeThumb(file);
+  const flags = [];
+  if (timeSource !== 'exif') flags.push('time from file date');
+  if (gpsSource === 'none') flags.push('no location');
+  session.photos.push({ id: photoId, direction, kind, mb: (file.size / 1048576).toFixed(1), thumb,
+    line: `${local.slice(11, 16)}${meta.compass_heading_deg !== '' ? `, heading ${meta.compass_heading_deg}°` : ''}${gpsSource === 'exif' ? ', GPS from photo' : gpsSource === 'phone-gps' ? ', GPS from phone' : ''}`,
+    flag: flags.join(', '), up: false });
   store.set('session', session);
+  await qAdd({ id: photoId, meta, file });
   rememberLandmark(meta.farthest_landmark);
   renderSession(); renderShots(); refreshPill();
-  $('shotLabel').textContent = `${direction}, shot ${shotNo}`;
-  if (stats.clipped > 5) msg.textContent = `${stats.clipped}% of the sky came out pure white, which hides the haze. ${cam.caps.exposureCompensation ? 'Lower the exposure compensation in settings' : 'Tilt down a little so less bright sky fills the frame'} and shoot again.`;
-  if (!pos) msg.textContent += (msg.textContent ? ' ' : '') + 'No GPS fix yet: location was not saved for this photo.';
-  $('shutter').disabled = false;
-  syncQueue();
 }
-$('shutter').onclick = shoot;
+function makeThumb(file) {
+  return new Promise(res => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), s = 168 / Math.max(img.width, img.height);
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); res(''); };
+    img.src = url;
+  });
+}
 
 /* ---------- Offline queue (IndexedDB) ---------- */
 function db() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('skylog', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('queue', { keyPath: 'id' });
+    const r = indexedDB.open('skylog', 2);
+    r.onupgradeneeded = () => { if (r.result.objectStoreNames.contains('queue')) r.result.deleteObjectStore('queue'); r.result.createObjectStore('queue', { keyPath: 'id' }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
@@ -635,15 +501,12 @@ async function refreshPill() {
   $('syncBtn').hidden = !n || syncing;
   if (!syncing) { $('upLabel').textContent = n ? `${n} photo${n > 1 ? 's' : ''} waiting to upload` : 'All photos uploaded'; $('upCount').textContent = ''; $('upBar').style.width = n ? '0' : '100%'; }
 }
-function b64(blob) {
-  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-}
-function jsonp(params, timeoutMs = 15000) {
+function jsonp(params, timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
     const cb = '__sky_cb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
     const el = document.createElement('script');
     const done = () => { delete window[cb]; el.remove(); clearTimeout(t); };
-    const t = setTimeout(() => { done(); reject(new Error('Backend did not answer (timeout).')); }, timeoutMs);
+    const t = setTimeout(() => { done(); reject(new Error('Upload server did not answer (timeout).')); }, timeoutMs);
     window[cb] = data => { done(); resolve(data); };
     el.onerror = () => { done(); reject(new Error('Could not reach the upload server. Check the internet connection.')); };
     el.src = BACKEND_URL + '?' + new URLSearchParams(Object.assign({}, params, { callback: cb }));
@@ -651,79 +514,85 @@ function jsonp(params, timeoutMs = 15000) {
   });
 }
 
-/* ---------- Upload with progress ----------
-   Apps Script can't report bytes sent, so the bar follows the real stages
-   and estimates the sending part from the file size. */
-const up = { idx: 0, total: 1, pct: 0, timer: null };
-function upShow(label, pct) {
-  const bar = $('upbar'); bar.classList.remove('done', 'fail');
-  if (label) $('upLabel').textContent = label;
-  if (pct != null) up.pct = Math.max(up.pct, pct);
-  const overall = ((up.idx + up.pct / 100) / up.total) * 100;
-  $('upBar').style.width = overall.toFixed(1) + '%';
-  $('upTrack').setAttribute('aria-valuenow', Math.round(overall));
-  $('upCount').textContent = up.total > 1 ? `${up.idx + 1} of ${up.total}` : `${Math.round(overall)}%`;
+/* ---------- Upload ----------
+   1. Ask the server for an upload slot in the Drive photos folder.
+   2. Send the original file straight to Drive in 8 MB pieces (real progress, any size).
+   3. Tell the server which file it was, so it adds the Photos and Sessions rows. */
+const CHUNK = 8 * 1024 * 1024; // must be a multiple of 256 KB
+function putChunk(url, blob, start, total, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open('PUT', url);
+    x.setRequestHeader('Content-Range', `bytes ${start}-${start + blob.size - 1}/${total}`);
+    x.upload.onprogress = e => onProgress(start + e.loaded);
+    x.onload = () => resolve({ status: x.status, text: x.responseText, range: x.getResponseHeader('Range') });
+    x.onerror = () => reject(new Error('Network error while sending the photo.'));
+    x.send(blob);
+  });
 }
-function upCreep(from, to, ms) {
-  clearInterval(up.timer); const t0 = Date.now();
-  up.timer = setInterval(() => upShow(null, from + (to - from) * (1 - Math.exp(-(Date.now() - t0) / ms))), 200);
-}
-function upStop() { clearInterval(up.timer); up.timer = null; }
-
-async function uploadOne(item) {
-  up.pct = 0; upShow('Preparing photo…', 3);
-  const body = JSON.stringify({ token: BACKEND_TOKEN, meta: item.meta, image: await b64(item.image) });
-  upShow('Checking connection…', 10);
-  let chk;
-  try { chk = await jsonp({ token: BACKEND_TOKEN, id: item.meta.photo_id }); }
-  catch (err) { return { ok: false, stop: true, error: err.message }; }
-  if (!chk || !chk.ok) return { ok: false, stop: true, error: 'Upload server: ' + ((chk && chk.error) || 'unknown error') };
-  if (chk.found) { upShow(null, 100); return { ok: true }; }
-
-  const mb = body.length / 1048576;
-  upShow(`Sending ${mb.toFixed(1)} MB…`, 15);
-  upCreep(15, 80, Math.max(3000, mb * 2500));
-  try { await fetch(BACKEND_URL, { method: 'POST', mode: 'no-cors', body }); } catch (_) { /* confirm below */ }
-  upStop(); upShow('Saving to Drive and Sheet…', 82); upCreep(82, 97, 8000);
-  for (const wait of [1500, 3000, 6000, 10000]) {
-    await new Promise(r => setTimeout(r, wait));
-    try { const c = await jsonp({ token: BACKEND_TOKEN, id: item.meta.photo_id }); if (c && c.ok && c.found) { upStop(); upShow(null, 100); return { ok: true }; } } catch (_) {}
+async function uploadToDrive(item, onProgress) {
+  let url = item.uploadUrl;
+  if (!url) {
+    const r = await jsonp({ token: BACKEND_TOKEN, action: 'start', name: item.meta.file_name, mime: item.file.type || 'application/octet-stream', size: item.file.size, origin: location.origin });
+    if (!r || !r.ok) throw new Error('Upload server: ' + ((r && r.error) || 'could not start the upload'));
+    url = item.uploadUrl = r.uploadUrl; await qAdd(item); // remember it so a dropped connection can resume
   }
-  upStop();
-  return { ok: false, stop: true, error: navigator.onLine ? 'Sent, but the photo did not appear in the Sheet. Check Apps Script → Executions.' : 'Offline.' };
+  const total = item.file.size;
+  let start = item.sent || 0;
+  while (true) {
+    const end = Math.min(start + CHUNK, total);
+    const res = await putChunk(url, item.file.slice(start, end), start, total, onProgress);
+    if (res.status === 200 || res.status === 201) return JSON.parse(res.text).id;
+    if (res.status === 308) { start = res.range ? Number(res.range.split('-')[1]) + 1 : end; item.sent = start; await qAdd(item); continue; }
+    if (res.status === 404 || res.status === 410) { item.uploadUrl = null; item.sent = 0; await qAdd(item); throw new Error('The upload slot expired; it will restart from the beginning.'); }
+    throw new Error(`Drive rejected the upload (${res.status}).`);
+  }
+}
+async function finishOnServer(item, fileId) {
+  try { await fetch(BACKEND_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ token: BACKEND_TOKEN, meta: item.meta, file_id: fileId }) }); } catch (_) {}
+  for (const wait of [1200, 2500, 5000, 9000]) {
+    await new Promise(r => setTimeout(r, wait));
+    try { const c = await jsonp({ token: BACKEND_TOKEN, id: item.meta.photo_id }); if (c && c.ok && c.found) return true; } catch (_) {}
+  }
+  return false;
 }
 
 let syncing = false;
 async function syncQueue(manual) {
   const m = $('saveMsg');
   if (syncing) return;
-  if (BACKEND_URL.startsWith('PASTE')) { show(m, 'warn', 'Upload server not set up yet. Photos are kept on this phone.'); return; }
-  const items = await qAll();
+  let items = await qAll();
   if (!items.length) { if (manual === true) show(m, 'ok', 'Nothing waiting to upload.'); return; }
   if (!navigator.onLine) { show(m, 'warn', `Offline. ${items.length} photo(s) kept on this phone; they upload when you're back online.`); return; }
-  syncing = true; m.className = 'msg'; $('syncBtn').hidden = true;
-  up.total = items.length; up.idx = 0;
-  let sent = 0, failed = '';
-  try {
-    for (const item of items) {
-      const res = await uploadOne(item);
-      up.idx++;
-      if (res.ok) {
-        await qDel(item.id); sent++;
-        const p = session && session.photos.find(x => x.id === item.id);
-        if (p) { p.up = true; store.set('session', session); const el = $('shot_' + item.id); if (el) el.classList.add('up'); }
-      } else { failed = res.error; if (res.stop) break; }
-    }
-  } catch (err) { failed = err.message; }
-  finally {
-    syncing = false; upStop();
-    $('upbar').classList.add(failed ? 'fail' : 'done');
-    if (!failed) { $('upBar').style.width = '100%'; $('upLabel').textContent = `Uploaded ${sent} photo${sent === 1 ? '' : 's'}`; $('upCount').textContent = ''; }
-    setTimeout(refreshPill, 2500);
+  syncing = true; m.className = 'msg'; $('syncBtn').hidden = true; $('upbar').classList.remove('done', 'fail');
+  const totalBytes = items.reduce((n, i) => n + i.file.size, 0);
+  let doneBytes = 0, sent = 0, failed = '';
+  const setBar = (bytes, label, idx) => {
+    const pct = Math.min(100, (doneBytes + bytes) / totalBytes * 100);
+    $('upBar').style.width = pct.toFixed(1) + '%'; $('upTrack').setAttribute('aria-valuenow', Math.round(pct));
+    $('upLabel').textContent = label;
+    $('upCount').textContent = items.length > 1 ? `${idx + 1} of ${items.length}` : `${Math.round(pct)}%`;
+  };
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i], mb = (item.file.size / 1048576).toFixed(1);
+    const row = $('shot_' + item.id), bar = row && row.querySelector('.bar i');
+    try {
+      setBar(0, `Sending ${mb} MB…`, i);
+      const fileId = await uploadToDrive(item, b => { setBar(b, `Sending ${(b / 1048576).toFixed(1)} of ${mb} MB…`, i); if (bar) bar.style.width = (b / item.file.size * 100) + '%'; });
+      setBar(item.file.size, 'Adding to the Sheet…', i);
+      if (!(await finishOnServer(item, fileId))) throw new Error('The photo is in Drive but its row did not appear in the Sheet. Check Apps Script → Executions.');
+      await qDel(item.id); sent++; doneBytes += item.file.size;
+      const p = session && session.photos.find(x => x.id === item.id);
+      if (p) { p.up = true; store.set('session', session); }
+      if (row) row.classList.add('up');
+    } catch (err) { failed = err.message; if (row) row.classList.add('fail'); break; }
   }
-  if (failed) show(m, 'bad', 'Upload stopped (photos kept on phone): ' + failed);
-  // New photos may have been taken while uploading.
-  if (!failed && (await qAll()).length) syncQueue();
+  syncing = false;
+  $('upbar').classList.add(failed ? 'fail' : 'done');
+  if (failed) show(m, 'bad', 'Upload stopped (photos kept on this phone): ' + failed);
+  else { $('upLabel').textContent = `Uploaded ${sent} photo${sent === 1 ? '' : 's'}`; $('upCount').textContent = ''; $('upBar').style.width = '100%'; }
+  setTimeout(refreshPill, 2500);
+  if (!failed && (await qAll()).length) syncQueue(); // more were added meanwhile
 }
 $('syncBtn').onclick = () => syncQueue(true);
 window.addEventListener('online', () => syncQueue());
@@ -732,12 +601,10 @@ window.addEventListener('online', () => syncQueue());
 loadSettings();
 fillLandmarks();
 if (session && session.site) setChip('site', session.site);
-setChip('weather', store.get('weather', ''));
-setChip('visibility', store.get('visibility', ''));
-setChip('sun', store.get('sun', ''));
+['weather', 'visibility', 'sun'].forEach(f => setChip(f, store.get(f, '')));
 $('landmark').value = store.get('landmark', '');
 $('notes').value = store.get('notes', '');
-renderDirections(); renderSession(); renderShots();
+renderDirections(); renderSession(); renderShots(); updateAddButton();
 refreshPill();
 syncQueue();
 </script>
