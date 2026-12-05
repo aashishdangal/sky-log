@@ -21,7 +21,7 @@
 const HEADERS = [
   'received_at', 'photo_id', 'session_id', 'shot_in_session',
   'capture_time_utc', 'capture_time_local',
-  'site', 'direction', 'weather', 'farthest_landmark', 'notes',
+  'site', 'direction', 'weather', 'visibility_level', 'sun_position', 'farthest_landmark', 'notes',
   'latitude', 'longitude', 'gps_accuracy_m', 'altitude_m', 'gps_age_s',
   'compass_heading_deg', 'device_tilt_deg',
   'collector', 'phone_model', 'user_agent',
@@ -30,6 +30,14 @@ const HEADERS = [
   'sky_clipped_pct', 'mean_brightness',
   'file_name', 'file_url', 'app_version'
 ];
+
+// One row per session, in the same columns as the original hand-filled
+// "Sky AQI sessions" sheet (Oct 2026), so old and new sessions sit together.
+const SESSION_HEADERS = [
+  'timestamp', 'session_id', 'date', 'time', 'site', 'sky_condition', 'visibility_level',
+  'farthest_landmark', 'sun_position', 'image_names', 'description', 'notes'
+];
+const SITE_CODES = { 'Main viewpoint': 'viewpoint', 'Imadol home': 'imadol', 'Dhulikhel': 'dhulikhel', 'Other': 'other' };
 
 function setup() {
   const props = PropertiesService.getScriptProperties();
@@ -43,7 +51,7 @@ function setup() {
   const ss = SpreadsheetApp.create('Sky Photo Log');
   DriveApp.getFileById(ss.getId()).moveTo(root);
   const sh = ss.getSheets()[0];
-  sh.setName('photos');
+  sh.setName('Photos');
   sh.appendRow(HEADERS);
   sh.setFrozenRows(1);
 
@@ -106,7 +114,7 @@ function doPost(e) {
     const file = DriveApp.getFolderById(p.PHOTO_ID).createFile(
       Utilities.newBlob(Utilities.base64Decode(d.image), isPng ? 'image/png' : 'image/jpeg', name));
 
-    const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName('photos');
+    const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName('Photos');
     const row = HEADERS.map(h => {
       switch (h) {
         case 'received_at': return new Date();
@@ -117,6 +125,7 @@ function doPost(e) {
       }
     });
     sh.appendRow(row);
+    upsertSession_(p, m, name);
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err) });
@@ -125,8 +134,71 @@ function doPost(e) {
   }
 }
 
+// Add the session to the Sessions tab on its first photo; later photos only
+// add their file name to image_names.
+function upsertSession_(p, m, fileName) {
+  const ss = SpreadsheetApp.openById(p.SHEET_ID);
+  const sh = ss.getSheetByName('Sessions');
+  if (!sh || !m.session_id) return;
+  const hit = sh.getRange(1, 2, Math.max(sh.getLastRow(), 1), 1)
+    .createTextFinder(String(m.session_id)).matchEntireCell(true).findNext();
+  if (hit) {
+    const cell = sh.getRange(hit.getRow(), SESSION_HEADERS.indexOf('image_names') + 1);
+    const names = String(cell.getValue() || '');
+    cell.setValue(names ? names + ', ' + fileName : fileName);
+    return;
+  }
+  const local = String(m.capture_time_local || ''); // "2026-12-05 08:12:44" Nepal time
+  sh.appendRow([
+    local ? local.replace(' ', 'T') + '+05:45' : new Date(),
+    m.session_id, local.slice(0, 10), local.slice(11, 16).replace(/^0/, ''),
+    SITE_CODES[m.site] || String(m.site || '').toLowerCase(),
+    String(m.weather || '').toLowerCase(), m.visibility_level || '',
+    m.farthest_landmark || '', m.sun_position || '', fileName, '', m.notes || ''
+  ]);
+}
+
+/**
+ * One-off: copy the hand-filled "Sky AQI sessions" sheet (Oct-Nov 2026) into
+ * this log: Sessions rows, the Landmarks tab, and the Summary tab with its
+ * formulas. Safe to run twice (skips sessions already present).
+ */
+const OLD_SHEET_ID = '1L3MXG3b3HmvNLjjfMGHtVin1O5zbXzOZV_6LzrtqxXA';
+function importOldSessions() {
+  const p = PropertiesService.getScriptProperties().getProperties();
+  const ss = SpreadsheetApp.openById(p.SHEET_ID);
+  const old = SpreadsheetApp.openById(OLD_SHEET_ID);
+
+  // Sessions
+  let sh = ss.getSheetByName('Sessions');
+  if (!sh) { sh = ss.insertSheet('Sessions', 0); sh.appendRow(SESSION_HEADERS); sh.setFrozenRows(1); }
+  const have = new Set(sh.getRange(1, 2, Math.max(sh.getLastRow(), 1), 1).getDisplayValues().map(r => r[0]));
+  const rows = old.getSheetByName('Sessions').getDataRange().getValues().slice(1)
+    .filter(r => r[1] && !have.has(String(r[1])));
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, SESSION_HEADERS.length)
+    .setValues(rows.map(r => r.slice(0, SESSION_HEADERS.length)));
+  Logger.log('Copied ' + rows.length + ' sessions.');
+
+  // Landmarks and Summary: copy contents (Summary keeps its formulas).
+  ['Landmarks', 'Summary'].forEach(name => {
+    const src = old.getSheetByName(name);
+    if (!src || ss.getSheetByName(name)) return;
+    const dst = ss.insertSheet(name);
+    const r = src.getDataRange();
+    const formulas = r.getFormulas(), values = r.getValues();
+    dst.getRange(1, 1, values.length, values[0].length)
+      .setValues(values.map((row, i) => row.map((v, j) => formulas[i][j] || v)));
+    Logger.log('Copied tab ' + name + '.');
+  });
+  // The photo tab was first created as "photos" with fewer columns (it held no data yet).
+  const photos = ss.getSheetByName('Photos') || ss.getSheetByName('photos');
+  photos.setName('Photos');
+  if (photos.getLastRow() <= 1) photos.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  else Logger.log('Photos tab already has data; header left unchanged.');
+}
+
 function findRow_(p, id) {
-  const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName('photos');
+  const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName('Photos');
   return sh.getRange(1, 2, Math.max(sh.getLastRow(), 1), 1)
     .createTextFinder(id).matchEntireCell(true).findNext();
 }

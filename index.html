@@ -215,7 +215,15 @@
     </div>
     <span class="lbl">Weather</span>
     <div class="chips" data-field="weather">
-      <button type="button">Clear</button><button type="button">Hazy</button><button type="button">Partly cloudy</button><button type="button">Overcast</button><button type="button">Rain</button>
+      <button type="button">Clear</button><button type="button">Hazy</button><button type="button">Partly cloudy</button><button type="button">Overcast</button><button type="button">Rain</button><button type="button">Fog</button>
+    </div>
+    <span class="lbl">Visibility</span>
+    <div class="chips" data-field="visibility">
+      <button type="button">Far hills clear</button><button type="button">Far hills hazy</button><button type="button">Far hills hidden</button><button type="button">Mid-distance hidden</button><button type="button">Only nearby visible</button>
+    </div>
+    <span class="lbl">Sun position</span>
+    <div class="chips" data-field="sun">
+      <button type="button">Behind me</button><button type="button">Side</button><button type="button">In front</button>
     </div>
     <label class="lbl" for="landmark">Farthest clearly visible landmark</label>
     <input id="landmark" list="landmarkList" autocomplete="off" placeholder="e.g. Phulchoki tower">
@@ -272,7 +280,7 @@
 </div>
 
 <script>
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 
 // Backend (Apps Script web app). If you create a NEW deployment the URL changes; update it here.
 const BACKEND_URL = 'https://script.google.com/macros/s/AKfycby1uK0arBeLfL3vS636IKykW8oBLrXnryJrf4Y3aM_A1FId68q4OxxMZz8K-a91Q9rqQA/exec';
@@ -301,7 +309,7 @@ document.addEventListener('click', e => {
   b.classList.add('on');
   const field = b.parentElement.dataset.field;
   if (field === 'site') onSiteChange();
-  if (field === 'weather') saveSessionFields();
+  if (['weather', 'visibility', 'sun'].includes(field)) saveSessionFields();
 });
 
 /* ---------- Settings ---------- */
@@ -334,6 +342,8 @@ $('testConn').onclick = async () => {
 };
 
 /* ---------- Session ---------- */
+// Site codes used in the session IDs and the Sessions tab (same as the original sheet).
+const SITE_CODES = { 'Main viewpoint': 'viewpoint', 'Imadol home': 'imadol', 'Dhulikhel': 'dhulikhel', 'Other': 'other' };
 function currentSite() { return chipValue('site'); }
 function directionsFor(site) {
   const all = store.get('dirs', {});
@@ -348,7 +358,8 @@ function renderDirections() {
 }
 function newSession(site) {
   const now = new Date();
-  session = { id: `${slug(site || 'site')}_${nepalTime(now).replace(/[-: ]/g, '').slice(0, 12)}`, site: site || '',
+  const t = nepalTime(now); // "2026-10-29 16:47:12"
+  session = { id: `${t.slice(0, 10)}_${t.slice(11, 13)}${t.slice(14, 16)}_${SITE_CODES[site] || slug(site || 'site')}`, site: site || '',
     started: now.toISOString(), last: now.toISOString(), shots: 0, photos: [] };
   store.set('session', session);
   renderSession();
@@ -361,6 +372,8 @@ function onSiteChange() {
 }
 function saveSessionFields() {
   store.set('weather', chipValue('weather'));
+  store.set('visibility', chipValue('visibility'));
+  store.set('sun', chipValue('sun'));
   store.set('landmark', $('landmark').value.trim());
   store.set('notes', $('notes').value.trim());
 }
@@ -544,6 +557,7 @@ async function shoot() {
   if (!$('s_collector').value.trim() || !$('s_phone').value.trim()) missing.push('your name and phone (settings)');
   if (!site) missing.push('site');
   if (!weather) missing.push('weather');
+  if (!chipValue('visibility')) missing.push('visibility');
   if (!direction) missing.push('direction');
   if (missing.length) { msg.textContent = 'Still needed: ' + missing.join(', ') + '.'; return; }
 
@@ -568,7 +582,8 @@ async function shoot() {
   const meta = {
     photo_id: photoId, session_id: session.id, shot_in_session: shotNo,
     capture_time_utc: now.toISOString(), capture_time_local: local,
-    site, direction, weather, farthest_landmark: $('landmark').value.trim(), notes: $('notes').value.trim(),
+    site, direction, weather, visibility_level: chipValue('visibility').toLowerCase(), sun_position: chipValue('sun').toLowerCase(),
+    farthest_landmark: $('landmark').value.trim(), notes: $('notes').value.trim(),
     latitude: pos ? pos.latitude : '', longitude: pos ? pos.longitude : '',
     gps_accuracy_m: pos ? Math.round(pos.accuracy) : '', altitude_m: pos && pos.altitude != null ? Math.round(pos.altitude) : '',
     gps_age_s: pos ? Math.round((Date.now() - sensors.posTime) / 1000) : '',
@@ -718,6 +733,8 @@ loadSettings();
 fillLandmarks();
 if (session && session.site) setChip('site', session.site);
 setChip('weather', store.get('weather', ''));
+setChip('visibility', store.get('visibility', ''));
+setChip('sun', store.get('sun', ''));
 $('landmark').value = store.get('landmark', '');
 $('notes').value = store.get('notes', '');
 renderDirections(); renderSession(); renderShots();
