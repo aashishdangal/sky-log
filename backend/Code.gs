@@ -28,7 +28,9 @@ const HEADERS = [
   'camera_label', 'width', 'height', 'format', 'bytes',
   'exposure_locked', 'focus_locked', 'wb_locked', 'camera_settings',
   'sky_clipped_pct', 'mean_brightness',
-  'file_name', 'file_url', 'app_version'
+  'file_name', 'file_url', 'app_version',
+  // Added Dec 2026 (photos picked from the iPhone library / Camera): where time and GPS came from.
+  'time_source', 'gps_source', 'original_mime', 'drive_file_id'
 ];
 
 // One row per session, in the same columns as the original hand-filled
@@ -83,6 +85,8 @@ function doGet(e) {
     const p = PropertiesService.getScriptProperties().getProperties();
     if (!p.TOKEN || q.token !== p.TOKEN) {
       out = { ok: false, error: 'Bad token' };
+    } else if (q.action === 'start') {
+      out = startUpload_(p, q);
     } else if (q.id) {
       out = { ok: true, found: !!findRow_(p, String(q.id)) };
     } else {
@@ -103,18 +107,32 @@ function doPost(e) {
     if (!p.TOKEN || d.token !== p.TOKEN) return json_({ ok: false, error: 'Bad token' });
 
     const m = d.meta || {};
-    if (!m.photo_id || !d.image) return json_({ ok: false, error: 'Missing data' });
+    if (!m.photo_id || (!d.image && !d.file_id)) return json_({ ok: false, error: 'Missing data' });
 
     lock.waitLock(20000);
     // Already saved (the app retried after a lost reply)? Report success.
     if (findRow_(p, m.photo_id)) return json_({ ok: true, duplicate: true });
 
-    const isPng = m.format === 'png';
     const name = String(m.file_name || m.photo_id).replace(/[^\w.-]/g, '_');
-    const file = DriveApp.getFolderById(p.PHOTO_ID).createFile(
-      Utilities.newBlob(Utilities.base64Decode(d.image), isPng ? 'image/png' : 'image/jpeg', name));
+    let file;
+    if (d.file_id) {
+      // The phone already sent the photo straight to Drive (startUpload_); check it landed in our folder.
+      file = DriveApp.getFileById(d.file_id);
+      const parents = file.getParents();
+      let ours = false;
+      while (parents.hasNext()) if (parents.next().getId() === p.PHOTO_ID) ours = true;
+      if (!ours) return json_({ ok: false, error: 'File is not in the photos folder' });
+      m.drive_file_id = d.file_id;
+      m.bytes = file.getSize();
+    } else {
+      const isPng = m.format === 'png';
+      file = DriveApp.getFolderById(p.PHOTO_ID).createFile(
+        Utilities.newBlob(Utilities.base64Decode(d.image), isPng ? 'image/png' : 'image/jpeg', name));
+    }
 
     const sh = SpreadsheetApp.openById(p.SHEET_ID).getSheetByName('Photos');
+    // New columns are only ever added at the end, so older rows stay aligned.
+    if (sh.getLastColumn() < HEADERS.length) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
     const row = HEADERS.map(h => {
       switch (h) {
         case 'received_at': return new Date();
@@ -133,6 +151,33 @@ function doPost(e) {
     try { lock.releaseLock(); } catch (_) {}
   }
 }
+
+// Large photos (ProRAW is 50-70 MB) are too big for a web-app POST, so the
+// phone uploads them straight to Drive: this opens a resumable upload in the
+// photos folder and hands the phone the one-time upload URL.
+function startUpload_(p, q) {
+  const size = Number(q.size);
+  if (!(size > 0) || size > 200 * 1024 * 1024) return { ok: false, error: 'Bad file size' };
+  const name = String(q.name || 'photo').replace(/[^\w.-]/g, '_');
+  const mime = /^[\w.+-]+\/[\w.+-]+$/.test(q.mime || '') ? q.mime : 'application/octet-stream';
+  const headers = {
+    Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
+    'X-Upload-Content-Type': mime,
+    'X-Upload-Content-Length': String(size),
+  };
+  // Drive only lets the browser use the upload URL if the session was opened for its origin.
+  if (/^https:\/\/[\w.-]+(:\d+)?$/.test(q.origin || '')) headers.Origin = q.origin;
+  const res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
+    method: 'post', contentType: 'application/json; charset=UTF-8', headers,
+    payload: JSON.stringify({ name, mimeType: mime, parents: [p.PHOTO_ID] }), muteHttpExceptions: true,
+  });
+  const url = res.getHeaders().Location || res.getHeaders().location;
+  if (res.getResponseCode() !== 200 || !url) return { ok: false, error: 'Drive refused the upload (' + res.getResponseCode() + ')' };
+  return { ok: true, uploadUrl: url };
+}
+
+// Used by Drive API calls above; DriveApp.getStorageUsed keeps the full Drive scope requested.
+function keepDriveScope_() { DriveApp.getStorageUsed(); }
 
 // Add the session to the Sessions tab on its first photo; later photos only
 // add their file name to image_names.
